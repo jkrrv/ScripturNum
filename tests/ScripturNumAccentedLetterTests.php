@@ -125,7 +125,7 @@ class ScripturNumAccentedLetterTests extends TestCase
 	{
 		// The offsets that the items are found at are in bytes, and each of these letters is two.
 		$ex = [];
-		$r = ScripturNum::parseString("áéíóúñ; Matías, John 3:16 y había", ScripturNum::BARE_BOOKS_ALL, ScripturNum::UNREADABLE_REPORT, $ex);
+		$r = ScripturNum::parseString("áéíóúñ; Matías, John 3:16 and había", ScripturNum::BARE_BOOKS_ALL, ScripturNum::UNREADABLE_REPORT, $ex); // English, not Spanish.
 		$this->assertSame(['John 3:16'], self::strings($r));
 		$inputs = [];
 		foreach ($ex as $e) {
