@@ -364,7 +364,11 @@ abstract class Bible
 	 */
 	public final static function in_arrayi($needle, $haystack): bool
 	{
-		return in_array(strtolower($needle), array_map('strtolower', $haystack));
+		// Letters with accents (É and é) are only the same case of a letter when it's done by character, and not by byte.
+		$lower = function_exists('mb_strtolower')
+			? function ($s) { return mb_strtolower($s, 'UTF-8'); }
+			: 'strtolower';
+		return in_array($lower($needle), array_map($lower, $haystack));
 	}
 
 	/**

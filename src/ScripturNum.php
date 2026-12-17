@@ -695,8 +695,7 @@ class ScripturNum
 		$string = preg_replace("/(\d+)\s*([-.:])\s*(\d+)/i", '$1$2$3', $string);
 
 		// Look for right-most space or alpha char.  This should separate book name from numerical ref.
-		preg_match('/.*([a-zA-Z\s])/', $string, $matches, PREG_OFFSET_CAPTURE);
-		$spaceIndex = (int)$matches[1][1] + 1;
+		$spaceIndex = self::endOfBookName($string, true);
 		$book       = trim(substr($string, 0, $spaceIndex));
 		$ref        = substr($string, $spaceIndex);
 
@@ -813,6 +812,27 @@ class ScripturNum
 	}
 
 	/**
+	 * Finds where the name of the book ends in a string that has a book name and then numbers: just after the right-most
+	 * letter (or, if $orSpace, space).  A letter is any letter, including those with accents, as "Josué" ends with one.
+	 *
+	 * @since 2.3.2
+	 *
+	 * @param string $string
+	 * @param bool   $orSpace
+	 *
+	 * @return int  An offset in bytes.
+	 */
+	protected static function endOfBookName(string $string, bool $orSpace): int
+	{
+		if (preg_match($orSpace ? '/.*([\p{L}\s])/u' : '/.*(\p{L})/u', $string, $m, PREG_OFFSET_CAPTURE) !== 1
+			// Not valid UTF-8, so it is read as bytes.
+			&& preg_match($orSpace ? '/.*([a-zA-Z\s])/' : '/.*([a-zA-Z])/', $string, $m, PREG_OFFSET_CAPTURE) !== 1) {
+			return 1;
+		}
+		return (int)$m[1][1] + strlen($m[1][0]);
+	}
+
+	/**
 	 * Parses a single span: one book's name, followed by any number of references within that book.
 	 *
 	 * @since 2.3.0
@@ -830,8 +850,7 @@ class ScripturNum
 		$string = static::normalize($string);
 
 		// Look for right-most alpha char.  This should separate book name from numerical ref.
-		preg_match('/.*([a-zA-Z])/', $string, $matches, PREG_OFFSET_CAPTURE);
-		$spaceIndex = (int)$matches[1][1] + 1; // Space index may not actually be a space.
+		$spaceIndex = self::endOfBookName($string, false); // Space index may not actually be a space.
 		$book       = trim(substr($string, 0, $spaceIndex));
 		$ref        = substr($string, $spaceIndex);
 
@@ -1420,9 +1439,13 @@ class ScripturNum
 			$b = implode("|", array_map(function ($n) {
 				return preg_quote($n, '/');
 			}, $set[0]));
-			$pattern = "/\\b(?:$b)\\.?(?:[-\\s,;&]*{$ordinalBooks}1?\\d{1,2}(?:\\.(?=\\d)|:)?(?:1?\\d{1,2})?){$set[1]}\\b/i";
-			preg_match_all($pattern, $masked, $found, PREG_OFFSET_CAPTURE);
-			$matches = array_merge($matches, $found[0]);
+			$pattern = "\\b(?:$b)\\.?(?:[-\\s,;&]*{$ordinalBooks}1?\\d{1,2}(?:\\.(?=\\d)|:)?(?:1?\\d{1,2})?){$set[1]}\\b";
+			$found = [];
+			if (preg_match_all("/$pattern/iu", $masked, $found, PREG_OFFSET_CAPTURE) === false) {
+				$found = [];
+				preg_match_all("/$pattern/i", $masked, $found, PREG_OFFSET_CAPTURE);
+			}
+			$matches = array_merge($matches, $found[0] ?? []);
 		}
 
 		usort($matches, function ($a, $b) {
