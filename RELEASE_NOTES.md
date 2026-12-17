@@ -8,6 +8,20 @@ For what each method does, see the [documentation](https://github.com/jkrrv/Scri
 
 ---
 
+## [2.3.2] (2026-12-17)
+
+### Fixed
+
+- **A letter with an accent is a letter.**  Non-ASCII Unicode characters weren't adequately considered in the original 
+  implementation, causing issues when used with other languages. Specifically, non-ASCII characters in a book name or 
+  abbreviation (such as a letter with an accent) were interpreted as word separators, leading to incorrect parsing of 
+  references. This also fixes an inverse issue: book names with non-ASCII characters were not recognized as valid book
+  names, especially when changing case. (#25)
+
+Text that is not valid UTF-8 is read as before, byte by byte.
+
+---
+
 ## [2.3.1] (2026-11-22)
 
 ### Fixed
@@ -291,6 +305,7 @@ from a human-readable string, or from numbers for the book, chapters and verses.
 
 ---
 
+[2.3.2]: https://github.com/jkrrv/ScripturNum/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/jkrrv/ScripturNum/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/jkrrv/ScripturNum/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/jkrrv/ScripturNum/compare/v2.1.0...v2.2.0
